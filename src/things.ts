@@ -398,7 +398,7 @@ export class State {
   // leaves the state untouched.
   update(items: RawItem[]): void {
     for (const it of items) {
-      if (isIgnoredKind(it.e)) continue;
+      if (isIgnored(it)) continue;
       if (it.t !== 0 && it.t !== 1 && it.t !== 2) throw new ThingsError(`item ${it.uuid} (${it.e}) has unsupported action ${it.t}`);
       const kind = kindOf(it.e);
       if (!kind) throw new ThingsError(`item ${it.uuid} has unsupported kind "${it.e}"`);
@@ -406,7 +406,7 @@ export class State {
       if (err) throw new ThingsError(`decode item ${it.uuid} (${it.e}): ${err}`);
     }
     for (const raw of items) {
-      if (isIgnoredKind(raw.e)) continue;
+      if (isIgnored(raw)) continue;
       const legacy = LEGACY_KINDS.has(raw.e);
       let uuid = raw.uuid;
       if (legacy && !validUUID(uuid)) uuid = encodeLegacyIdentifier(uuid);
@@ -444,12 +444,21 @@ export class State {
   }
 }
 
+// The account-settings record lives under the fixed ID "Settings". It is never a
+// task, area, tag or checklist item, so it is skipped whatever kind the history
+// gives it (newer Things versions mark some of its changes with kind "-").
+export function isIgnored(item: { uuid: string; e: string }): boolean {
+  return item.uuid === "Settings" || isIgnoredKind(item.e);
+}
+
 // Records that carry no task-graph state: versioned account settings, and the
 // Mail to Things queue (Command holds a forwarded email until a Things app turns
-// it into an ordinary task; Command3 is the queue entry's deletion). Command is
-// matched by exact version so a future Command4 still fails closed.
+// it into an ordinary task; Command3 is the queue entry's deletion), and
+// Contact records (people a task is delegated to; tasks keep their IDs in dl,
+// which is carried opaquely and never resolved). Command and Contact are matched
+// by exact version so a future Command4 or Contact2 still fails closed.
 export function isIgnoredKind(kind: string): boolean {
-  return isSettingsKind(kind) || kind === "Command" || kind === "Command3";
+  return isSettingsKind(kind) || kind === "Command" || kind === "Command3" || kind === "Contact";
 }
 
 export function isSettingsKind(kind: string): boolean {
