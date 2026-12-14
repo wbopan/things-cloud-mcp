@@ -205,8 +205,16 @@ export async function diagnose(
 
   // Step 4
   const s4 = newStep(4);
-  const items: RawItem[] = [];
+  // Pages are folded into the graph as they arrive and dropped, so memory never
+  // holds the whole raw history. A rebuild error is kept for step 5; fetching
+  // continues so the kind counts still cover the whole history.
   const pages: any[] = [];
+  const kinds: Record<string, number> = {};
+  let lastItems: RawItem[] = [];
+  let total = 0;
+  const state = new State();
+  let rebuildError: unknown = null;
+  let rebuildMs = 0;
   let start = 0, pageNum = 0;
   t0 = Date.now();
   for (;;) {
@@ -217,7 +225,7 @@ export async function diagnose(
     } catch (e) {
       s4.durationMs = Date.now() - t0;
       s4.status = "fail";
-      s4.details = { error: msg(e), totalItemsFetched: items.length, paginationPages: pageNum, pages: pages.length ? pages : null, finalServerIndex: history.latestServerIndex };
+      s4.details = { error: msg(e), totalItemsFetched: total, paginationPages: pageNum, pages: pages.length ? pages : null, finalServerIndex: history.latestServerIndex };
       s4.log.push(`Page ${pageNum} failed at startIndex ${start}: ${msg(e)}`);
       errors.push(`Step 4: paginated fetch failed on page ${pageNum}: ${msg(e)}`);
       steps.push(s4);
@@ -225,7 +233,19 @@ export async function diagnose(
       return finish();
     }
     if (page.items.length === 0) break;
-    items.push(...page.items);
+    total += page.items.length;
+    for (const it of page.items) kinds[it.e] = (kinds[it.e] ?? 0) + 1;
+    lastItems = [...lastItems, ...page.items].slice(-5);
+    if (!rebuildError) {
+      const r0 = Date.now();
+      try {
+        state.update(page.items);
+        state.takeDirty();
+      } catch (e) {
+        rebuildError = e;
+      }
+      rebuildMs += Date.now() - r0;
+    }
     pages.push({ page: pageNum, startIndex: start, itemsFetched: page.items.length, serverIndexAfter: history.latestServerIndex });
     s4.log.push(`Page ${pageNum}: startIndex=${start}, fetched=${page.items.length}, serverIndex=${history.latestServerIndex}`);
     if (!page.hasMore) break;
@@ -233,9 +253,7 @@ export async function diagnose(
   }
   s4.durationMs = Date.now() - t0;
   s4.status = "pass";
-  const kinds: Record<string, number> = {};
-  for (const it of items) kinds[it.e] = (kinds[it.e] ?? 0) + 1;
-  const tail = items.slice(Math.max(0, items.length - 5)).map((it) => {
+  const tail = lastItems.map((it) => {
     const ti: any = { kind: it.e, action: it.t };
     if (["Task6", "Task7", "Task4", "Task3", "Task"].includes(it.e) && it.p && typeof it.p === "object") {
       if (typeof it.p.cd === "number") ti.creationDate = new Date(Math.floor(it.p.cd) * 1000).toISOString().slice(0, 19) + "Z";
@@ -246,8 +264,8 @@ export async function diagnose(
     }
     return ti;
   });
-  s4.details = { totalItemsFetched: items.length, paginationPages: pages.length, pages: pages.length ? pages : null, finalServerIndex: pages.length ? pages[pages.length - 1].serverIndexAfter : 0, itemTypes: kinds, tailItems: tail.length ? tail : null };
-  s4.log.push(`Total items fetched: ${items.length} across ${pages.length} pages`);
+  s4.details = { totalItemsFetched: total, paginationPages: pages.length, pages: pages.length ? pages : null, finalServerIndex: pages.length ? pages[pages.length - 1].serverIndexAfter : 0, itemTypes: kinds, tailItems: tail.length ? tail : null };
+  s4.log.push(`Total items fetched: ${total} across ${pages.length} pages`);
   s4.log.push(`Item types: map[${Object.keys(kinds).sort().map((k) => `${k}:${kinds[k]}`).join(" ")}]`);
   for (const ti of tail) {
     let desc = ti.kind;
@@ -259,12 +277,9 @@ export async function diagnose(
 
   // Step 5
   const s5 = newStep(5);
-  t0 = Date.now();
-  const state = new State();
-  try {
-    state.update(items);
-  } catch (e) {
-    s5.durationMs = Date.now() - t0;
+  if (rebuildError) {
+    const e = rebuildError;
+    s5.durationMs = rebuildMs;
     s5.status = "fail";
     s5.details = { error: msg(e) };
     s5.log.push(`State rebuild failed: ${msg(e)}`);
@@ -273,7 +288,7 @@ export async function diagnose(
     skipFrom(6);
     return finish();
   }
-  s5.durationMs = Date.now() - t0;
+  s5.durationMs = rebuildMs;
   s5.status = "pass";
   s5.details = { tasks: state.tasks.size, areas: state.areas.size, tags: state.tags.size, checklistItems: state.checklist.size };
   s5.log.push(`State rebuilt: ${state.tasks.size} tasks, ${state.areas.size} areas, ${state.tags.size} tags, ${state.checklist.size} checklist items`);

@@ -183,6 +183,52 @@ test("sync fails closed on a cursor regression and on unknown kinds", async () =
   }
 });
 
+test("the Settings record is ignored whatever its kind; other unknown kinds still fail", async () => {
+  const { fake, session } = await setup();
+  try {
+    fake.maps.push({ Settings: { t: 1, e: "-", p: {} } });
+    const r = await session.callTool("a@b.c", "pw", "things_find_tasks", {});
+    assert.equal(r.error, undefined, r.error);
+    assert.deepEqual(r.data.map((t: any) => t.title), ["Write report"]);
+    fake.maps.push({ NotSettings: { t: 1, e: "-", p: {} } });
+    await new Promise((r) => setTimeout(r, 2100));
+    assert.match((await session.callTool("a@b.c", "pw", "things_find_tasks", {})).error!, /unsupported kind "-"/);
+  } finally {
+    fake.stop();
+  }
+});
+
+test("Contact records are ignored; a newer Contact version still fails", async () => {
+  const { fake, session } = await setup();
+  try {
+    fake.maps.push({ "13595CAF-A58A-4CC0-8136-C9D3F7365F69": { t: 0, e: "Contact", p: { n: "Someone" } } });
+    const r = await session.callTool("a@b.c", "pw", "things_find_tasks", {});
+    assert.equal(r.error, undefined, r.error);
+    assert.deepEqual(r.data.map((t: any) => t.title), ["Write report"]);
+    fake.maps.push({ X: { t: 0, e: "Contact2", p: {} } });
+    await new Promise((r) => setTimeout(r, 2100));
+    assert.match((await session.callTool("a@b.c", "pw", "things_find_tasks", {})).error!, /unsupported kind "Contact2"/);
+  } finally {
+    fake.stop();
+  }
+});
+
+test("diagnose folds the history in page by page: counts and graph cover every page", async () => {
+  const { fake, session } = await setup();
+  try {
+    fake.maps.push({ Y: { t: 0, e: "Area3", p: { tt: "Late", ix: 1 } } });
+    fake.maps.push({ "13595CAF-A58A-4CC0-8136-C9D3F7365F69": { t: 0, e: "Contact", p: {} } });
+    const r = await session.runDiagnose("a@b.c", "pw");
+    assert.equal(r.error, undefined, r.error);
+    const report = JSON.stringify(r.data);
+    assert.match(report, /Total items fetched: 5 across 3 pages/);
+    assert.match(report, /Item types: map\[Area3:2 Contact:1 Settings5:1 Task6:1\]/);
+    assert.match(report, /State rebuilt: 1 tasks, 2 areas, 0 tags, 0 checklist items/);
+  } finally {
+    fake.stop();
+  }
+});
+
 test("an uncertain commit is reconciled from history, never retried", async () => {
   const { fake, session } = await setup();
   try {
