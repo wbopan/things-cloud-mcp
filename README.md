@@ -1,8 +1,16 @@
 # Things Cloud MCP
 
+> [!IMPORTANT]
+> **This repository is archived, and the hosted service at `https://thingscloudmcp.com` will shut down on January 23, 2027.**
+>
+> Cultured Code now provides official MCP support in Things 3 (Local MCP for Mac and Cloud MCP via Things Cloud). Please switch to the official integration:
+>
+> - [Official Things MCP setup guide](https://culturedcode.com/things/help/mcp/)
+> - [Cultured Code announcement ("Hi There MCP")](https://culturedcode.com/things/blog/2026/12/hi-there-mcp/)
+
 An MCP server that connects AI assistants to Things 3 via Things Cloud.
 
-**Public endpoint: https://thingscloudmcp.com**
+**Hosted endpoint (retiring January 23, 2027): https://thingscloudmcp.com**
 
 Add this URL to your MCP client and start managing Things 3 tasks with AI. Multi-user: each user signs in with their own Things Cloud account.
 

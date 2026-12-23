@@ -447,6 +447,25 @@ ${CSS}
   text-align:center;
   margin-bottom:28px;
 }
+.auth-notice{
+  background:rgba(26,124,249,0.06);
+  border:1px solid rgba(26,124,249,0.22);
+  border-radius:var(--radius-sm);
+  padding:10px 14px;
+  font-size:12px;
+  color:var(--text-secondary);
+  margin-bottom:20px;
+  line-height:1.5;
+}
+.auth-notice strong{color:var(--text);font-weight:600}
+.auth-notice a{color:var(--blue);text-decoration:none;font-weight:500}
+.auth-notice a:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){
+  .auth-notice{
+    background:rgba(26,124,249,0.14);
+    border-color:rgba(26,124,249,0.35);
+  }
+}
 .auth-error{
   background:#FFF2F2;
   color:#D70015;
@@ -518,6 +537,7 @@ ${CSS}
 </svg></div>
     <div class="auth-title">Sign in with Things Cloud</div>
     <div class="auth-subtitle">{{subtitle}}</div>
+    <div class="auth-notice">This hosted service retires on <strong>January 23, 2027</strong>. Cultured Code now offers <a href="https://culturedcode.com/things/help/mcp/" target="_blank" rel="noopener">official Things MCP</a>.</div>
     {{error}}
     <form method="POST" action="/authorize?{{query}}">
       <div class="auth-field">

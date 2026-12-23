@@ -151,6 +151,9 @@ header{
   background:var(--green);
   flex-shrink:0;
 }
+.header-status .dot.retiring{
+  background:#FF9500;
+}
 .header-divider{
   color:var(--divider);
   font-size:13px;
@@ -417,6 +420,46 @@ footer a:hover{text-decoration:underline}
 
 
 /* -- How it Works page styles -- */
+.sunset-card{
+  margin-top:20px;
+  background:rgba(26,124,249,0.06);
+  border:1px solid rgba(26,124,249,0.22);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.sunset-body{flex:1;min-width:0}
+.sunset-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.sunset-text{font-size:13px;color:var(--text-secondary);line-height:1.55}
+.sunset-text strong{color:var(--text);font-weight:600}
+.sunset-text a{color:var(--blue);text-decoration:none;font-weight:500}
+.sunset-text a:hover{text-decoration:underline}
+.sunset-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  padding:8px 14px;
+  border-radius:var(--radius-sm);
+  background:var(--blue);
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  transition:background 0.15s;
+  flex-shrink:0;
+}
+.sunset-cta:hover{background:var(--blue-hover)}
+@media(prefers-color-scheme:dark){
+  .sunset-card{background:rgba(26,124,249,0.14);border-color:rgba(26,124,249,0.35)}
+}
+@media(max-width:640px){
+  .sunset-card{flex-direction:column;align-items:flex-start;gap:12px}
+  .sunset-cta{width:100%}
+}
 .hiw-nav{
   padding:24px 0 0;
 }
@@ -592,7 +635,7 @@ footer a:hover{text-decoration:underline}
       <h1>Things Cloud MCP</h1>
     </div>
     <nav class="header-right" aria-label="Main navigation">
-      <span class="header-status"><span class="dot"></span> Online</span>
+      <span class="header-status"><span class="dot retiring"></span> Retiring</span>
       <span class="header-divider">|</span>
       <a class="header-doc-link" href="/how-it-works">How it Works</a>
       <span class="header-divider">|</span>
@@ -608,6 +651,14 @@ footer a:hover{text-decoration:underline}
 <!-- Back nav -->
 <div class="hiw-nav">
   <a href="/">&larr; Back to home</a>
+</div>
+
+<div class="sunset-card" role="note" aria-label="Service retirement notice">
+  <div class="sunset-body">
+    <div class="sunset-title">Things Cloud MCP is retiring on January 23, 2027</div>
+    <p class="sunset-text">Cultured Code now offers official MCP support in Things 3 (<a href="https://culturedcode.com/things/blog/2026/12/hi-there-mcp/" target="_blank" rel="noopener">announcement</a>). This project is archived and the hosted service will shut down on <strong>January 23, 2027</strong>.</p>
+  </div>
+  <a class="sunset-cta" href="https://culturedcode.com/things/help/mcp/" target="_blank" rel="noopener">Official Things MCP &nearr;</a>
 </div>
 
 <!-- Hero -->

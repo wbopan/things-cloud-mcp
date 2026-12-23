@@ -107,7 +107,7 @@ header{
 
 /* -- Hero -- */
 .hero{
-  padding:80px 0 64px;
+  padding:52px 0 56px;
   text-align:center;
 }
 .hero-icon{
@@ -153,6 +153,9 @@ header{
   border-radius:50%;
   background:var(--green);
   flex-shrink:0;
+}
+.header-status .dot.retiring{
+  background:#FF9500;
 }
 .header-divider{
   color:var(--divider);
@@ -424,6 +427,39 @@ footer a:hover{text-decoration:underline}
 .client-dropdown-item[data-client="cursor"],
 .client-dropdown-item[data-client="windsurf"]{display:none}
 
+.sunset-section{padding:24px 0 0}
+.sunset-card{
+  background:rgba(26,124,249,0.06);
+  border:1px solid rgba(26,124,249,0.22);
+  border-radius:var(--radius);
+  padding:20px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.sunset-body{flex:1;min-width:0}
+.sunset-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.sunset-text{font-size:14px;color:var(--text-secondary);line-height:1.55}
+.sunset-text strong{color:var(--text);font-weight:600}
+.sunset-text a{color:var(--blue);text-decoration:none;font-weight:500}
+.sunset-text a:hover{text-decoration:underline}
+.sunset-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  padding:10px 16px;
+  border-radius:var(--radius-sm);
+  background:var(--blue);
+  color:#fff;
+  font-size:14px;
+  font-weight:600;
+  text-decoration:none;
+  transition:background 0.15s;
+  flex-shrink:0;
+}
+.sunset-cta:hover{background:var(--blue-hover)}
 .community-note-section{padding:0 0 4px}
 .warning-box{background:#FFF8EB;border-radius:var(--radius-sm);padding:20px 24px}
 .warning-box .warning-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:10px}
@@ -451,6 +487,11 @@ footer a:hover{text-decoration:underline}
 .faq-answer a:hover{text-decoration:underline}
 @media(prefers-color-scheme:dark){
   .warning-box{background:#3A3520}
+  .sunset-card{background:rgba(26,124,249,0.14);border-color:rgba(26,124,249,0.35)}
+}
+@media(max-width:640px){
+  .sunset-card{flex-direction:column;align-items:flex-start;padding:18px 20px;gap:14px}
+  .sunset-cta{width:100%}
 }
 @media(max-width:700px){
   .protocol-values{grid-template-columns:1fr 1fr}
@@ -477,7 +518,7 @@ footer a:hover{text-decoration:underline}
       <h1>Things Cloud MCP</h1>
     </div>
     <nav class="header-right" aria-label="Main navigation">
-      <span class="header-status"><span class="dot"></span> Online</span>
+      <span class="header-status"><span class="dot retiring"></span> Retiring</span>
       <span class="header-divider">|</span>
       <a class="header-doc-link" href="/how-it-works">How it Works</a>
       <span class="header-divider">|</span>
@@ -487,6 +528,19 @@ footer a:hover{text-decoration:underline}
     </nav>
   </div>
 </header>
+
+<!-- Sunset Notice -->
+<section class="sunset-section" aria-label="Service retirement notice">
+  <div class="container">
+    <div class="sunset-card">
+      <div class="sunset-body">
+        <div class="sunset-title">Things Cloud MCP is retiring on January 23, 2027</div>
+        <p class="sunset-text">Cultured Code now offers official MCP support in Things 3. Please switch to the official integration (<a href="https://culturedcode.com/things/blog/2026/12/hi-there-mcp/" target="_blank" rel="noopener">announcement</a>). This project is archived and the hosted service at thingscloudmcp.com will shut down on <strong>January 23, 2027</strong>.</p>
+      </div>
+      <a class="sunset-cta" href="https://culturedcode.com/things/help/mcp/" target="_blank" rel="noopener">Official Things MCP &nearr;</a>
+    </div>
+  </div>
+</section>
 
 <!-- Hero -->
 <section class="hero">
@@ -505,7 +559,7 @@ footer a:hover{text-decoration:underline}
   <div class="container">
     <div class="warning-box">
       <div class="warning-title">&#9888;&#65039; Unofficial API</div>
-      <p>This community project talks directly to the Things Cloud backend using a reverse-engineered API. It is not an official Cultured Code integration. The integration is actively maintained and used by me, but it may stop working if Things changes its backend.</p>
+      <p>This community project talks directly to the Things Cloud backend using a reverse-engineered API. It is not an official Cultured Code integration. Following Cultured Code's official MCP release, this repository has been archived and the hosted service will shut down on January 23, 2027.</p>
     </div>
   </div>
 </section>
@@ -567,7 +621,7 @@ footer a:hover{text-decoration:underline}
       </details>
       <details class="faq-item">
         <summary>Is compatibility guaranteed?</summary>
-        <div class="faq-answer">No. The integration is based on reverse engineering, and Things can change its backend without notice. I use and maintain the service myself, but this hobby project has no SLA and may occasionally stop working.</div>
+        <div class="faq-answer">No. The integration is based on reverse engineering, and Things can change its backend without notice. This project is now archived and the hosted service will shut down on January 23, 2027. Please switch to <a href="https://culturedcode.com/things/help/mcp/" target="_blank" rel="noopener">Cultured Code's official Things MCP</a>.</div>
       </details>
       <details class="faq-item">
         <summary>What should I do before connecting?</summary>
