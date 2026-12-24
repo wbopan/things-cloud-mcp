@@ -111,26 +111,28 @@ export class Session {
   }
 
   // Initial load only; never used as a fallback after an incremental error.
+  // Each page is applied to a private State as it arrives and then dropped, so
+  // memory holds the graph plus one page, never the whole raw history (a long
+  // history exceeds the Durable Object's 128 MB). Nothing is stored or exposed
+  // until the last page is applied: any error discards the partial graph.
   private async fullRebuild(historyID: string, cred: string): Promise<void> {
     const cur: Cursor = { id: historyID, latestServerIndex: 0, loadedServerIndex: 0, latestSchemaVersion: 0 };
-    const all: RawItem[] = [];
+    const state = new State();
     let start = 0;
     for (;;) {
       const { items, hasMore } = await this.client!.items(cur, start).catch((e) => {
         throw new Error(`fetch items: ${e?.message ?? e}`);
       });
       if (items.length === 0) break;
-      all.push(...items);
+      try {
+        state.update(items);
+      } catch (e: any) {
+        throw new Error(`rebuild state: ${e?.message ?? e}`);
+      }
+      state.takeDirty();
       if (!hasMore) break;
       start = cur.loadedServerIndex;
     }
-    const state = new State();
-    try {
-      state.update(all);
-    } catch (e: any) {
-      throw new Error(`rebuild state: ${e?.message ?? e}`);
-    }
-    state.takeDirty();
     this.state = state;
     this.meta = { cred, cursor: cur };
     this.store.replaceAll(this.meta, state);

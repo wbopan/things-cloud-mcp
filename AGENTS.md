@@ -39,7 +39,7 @@ Synchronization is fail-closed:
 - A credential different from the last verified one is verified against Things Cloud before the cached graph is read.
 - Initial load builds the whole graph first; incremental sync fetches into a cloned cursor and applies the validated delta atomically.
 - Never fall back to a full rebuild after an incremental error. The one exception is a replaced history (Things Cloud account reset): a 404 or a regressed cursor, confirmed by Verify returning a different history key or a head below our cursor.
-- Reject unknown schema versions, entity kinds, actions, malformed payloads, cursor regression and no-progress pagination. `Settings<digits>` records and the Mail to Things queue (`Command`, `Command3`, exact versions only) are ignored on purpose.
+- Reject unknown schema versions, entity kinds, actions, malformed payloads, cursor regression and no-progress pagination. `Settings<digits>` records, the record with ID `Settings` (whatever its kind), `Contact` records and the Mail to Things queue (`Command`, `Command3`; exact versions only) are ignored on purpose.
 
 Writes:
 
